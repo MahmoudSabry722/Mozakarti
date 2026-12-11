@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import '../core/utils/text_direction_helper.dart';
 import '../cubits/theme_cubit.dart';
+import '../cubits/locale_cubit.dart';
 import '../cubits/tasks_cubit.dart';
 import '../cubits/notes_cubit.dart';
+import '../localization/app_localizations.dart';
+import '../localization/localization_helper.dart';
 import '../models/task_model.dart';
 import '../models/note_model.dart';
 import 'add_edit_task.dart';
@@ -21,20 +25,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = context.watch<ThemeCubit>().state == ThemeMode.dark;
+    final isArabic = context.watch<LocaleCubit>().state.languageCode == 'ar';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مذكرتي | Mozakarti'),
+        title: Text(l10n.appBarTitle),
         actions: [
+          Tooltip(
+            message: l10n.toggleLanguageTooltip,
+            child: TextButton.icon(
+              onPressed: () {
+                context.read<LocaleCubit>().toggleLocale();
+                context.read<TasksCubit>().rescheduleNotifications();
+              },
+              icon: const Icon(Icons.language, size: 20),
+              label: Text(
+                isArabic ? 'EN' : 'ع',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
           IconButton(
-            tooltip: 'تبديل الوضع الليلي',
+            tooltip: l10n.toggleThemeTooltip,
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
             onPressed: () => context.read<ThemeCubit>().toggleTheme(),
           ),
         ],
       ),
-      body: _currentIndex == 0 ? const _TasksTab() : const _NotesTab(),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: const [
+          _TasksTab(),
+          _NotesTab(),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
@@ -47,21 +73,21 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
         icon: const Icon(Icons.add),
-        label: Text(_currentIndex == 0 ? 'مهمة جديدة' : 'ملاحظة جديدة'),
+        label: Text(_currentIndex == 0 ? l10n.newTask : l10n.newNote),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.check_circle_outline),
-            selectedIcon: Icon(Icons.check_circle),
-            label: 'المهام الدراسية',
+            icon: const Icon(Icons.check_circle_outline),
+            selectedIcon: const Icon(Icons.check_circle),
+            label: l10n.tasksTab,
           ),
           NavigationDestination(
-            icon: Icon(Icons.note_alt_outlined),
-            selectedIcon: Icon(Icons.note_alt),
-            label: 'الملاحظات',
+            icon: const Icon(Icons.note_alt_outlined),
+            selectedIcon: const Icon(Icons.note_alt),
+            label: l10n.notesTab,
           ),
         ],
       ),
@@ -73,10 +99,10 @@ class _TasksTab extends StatelessWidget {
   const _TasksTab();
 
   Color _categoryColor(String category) {
-    switch (category) {
-      case 'امتحان':
+    switch (TaskCategory.normalize(category)) {
+      case TaskCategory.exam:
         return Colors.redAccent;
-      case 'مذاكرة':
+      case TaskCategory.study:
         return Colors.orange;
       default:
         return Colors.blue;
@@ -85,7 +111,9 @@ class _TasksTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ['الكل', 'واجب', 'مذاكرة', 'امتحان'];
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+    const categories = TaskCategory.filterKeys;
 
     return BlocBuilder<TasksCubit, TasksState>(
       builder: (context, state) {
@@ -93,19 +121,18 @@ class _TasksTab extends StatelessWidget {
 
         return Column(
           children: [
-            // شريط الفلترة
             SizedBox(
               height: 50,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 scrollDirection: Axis.horizontal,
                 itemCount: categories.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   final cat = categories[index];
                   final selected = state.selectedCategory == cat;
                   return FilterChip(
-                    label: Text(cat),
+                    label: Text(l10n.categoryLabel(cat)),
                     selected: selected,
                     onSelected: (_) =>
                         context.read<TasksCubit>().changeCategory(cat),
@@ -116,10 +143,10 @@ class _TasksTab extends StatelessWidget {
             const SizedBox(height: 8),
             Expanded(
               child: tasks.isEmpty
-                  ? const Center(
+                  ? Center(
                 child: Text(
-                  'لا توجد مهام حالياً، أضف مهمتك الأولى!',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  l10n.noTasksEmpty,
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
               )
                   : ListView.builder(
@@ -127,7 +154,7 @@ class _TasksTab extends StatelessWidget {
                 itemCount: tasks.length,
                 itemBuilder: (context, index) {
                   final TaskModel task = tasks[index];
-                  final dateStr = DateFormat('MM/dd - hh:mm a', 'ar')
+                  final dateStr = DateFormat('MM/dd - hh:mm a', localeCode)
                       .format(task.dueDate);
 
                   return Card(
@@ -169,11 +196,11 @@ class _TasksTab extends StatelessWidget {
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: _categoryColor(task.category)
-                                      .withOpacity(0.15),
+                                      .withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  task.category,
+                                  l10n.categoryLabel(task.category),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: _categoryColor(task.category),
@@ -208,25 +235,60 @@ class _TasksTab extends StatelessWidget {
   }
 }
 
-class _NotesTab extends StatelessWidget {
+class _NotesTab extends StatefulWidget {
   const _NotesTab();
 
   @override
+  State<_NotesTab> createState() => _NotesTabState();
+}
+
+class _NotesTabState extends State<_NotesTab> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: context.read<NotesCubit>().state.searchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'ابحث في الملاحظات أو المواد الدراسية...',
-              prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 0),
-            ),
-            onChanged: (val) => context.read<NotesCubit>().search(val),
+          child: ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _searchController,
+            builder: (context, value, _) {
+              return TextField(
+                controller: _searchController,
+                textDirection: getTextDirection(value.text, context),
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.next,
+                enableSuggestions: true,
+                autocorrect: true,
+                decoration: InputDecoration(
+                  hintText: l10n.searchNotesHint,
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                ),
+                onChanged: (val) => context.read<NotesCubit>().search(val),
+              );
+            },
           ),
         ),
         Expanded(
@@ -234,10 +296,10 @@ class _NotesTab extends StatelessWidget {
             builder: (context, state) {
               final notes = state.filteredNotes;
               if (notes.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
-                    'لا توجد ملاحظات دراسية بعد.',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    l10n.noNotesEmpty,
+                    style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                 );
               }
@@ -248,14 +310,14 @@ class _NotesTab extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final NoteModel note = notes[index];
                   final dateStr =
-                  DateFormat('yyyy/MM/dd', 'ar').format(note.createdAt);
+                  DateFormat('yyyy/MM/dd', localeCode).format(note.createdAt);
 
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
-                          color: Color(note.colorValue).withOpacity(0.5),
+                          color: Color(note.colorValue).withValues(alpha: 0.5),
                           width: 1.5),
                     ),
                     child: ListTile(
@@ -278,7 +340,8 @@ class _NotesTab extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Color(note.colorValue).withOpacity(0.15),
+                              color: Color(note.colorValue)
+                                  .withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(

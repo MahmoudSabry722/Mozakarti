@@ -1,10 +1,39 @@
+class TaskCategory {
+  static const String all = 'all';
+  static const String homework = 'homework';
+  static const String study = 'study';
+  static const String exam = 'exam';
+
+  static const List<String> filterKeys = [all, homework, study, exam];
+  static const List<String> taskKeys = [homework, study, exam];
+
+  static String normalize(String raw) {
+    switch (raw) {
+      case 'الكل':
+      case all:
+        return all;
+      case 'واجب':
+      case homework:
+        return homework;
+      case 'مذاكرة':
+      case study:
+        return study;
+      case 'امتحان':
+      case exam:
+        return exam;
+      default:
+        return homework;
+    }
+  }
+}
+
 class TaskModel {
-  final int id; // نستخدمه أيضاً كـ ID للإشعار
+  final int id;
   final String title;
   final String description;
   final DateTime dueDate;
-  final String category; // واجب، مذاكرة، امتحان
-  final int remindBeforeMinutes; // 0 = في نفس الوقت، 15، 60، 1440
+  final String category; // homework, study, exam
+  final int remindBeforeMinutes; // 0، 15، 60، 1440
   final bool isCompleted;
 
   TaskModel({
@@ -55,7 +84,9 @@ class TaskModel {
       title: map['title'] as String,
       description: map['description'] as String? ?? '',
       dueDate: DateTime.parse(map['dueDate'] as String),
-      category: map['category'] as String,
+      category: TaskCategory.normalize(
+        map['category'] as String? ?? TaskCategory.homework,
+      ),
       remindBeforeMinutes: map['remindBeforeMinutes'] as int? ?? 0,
       isCompleted: map['isCompleted'] as bool? ?? false,
     );

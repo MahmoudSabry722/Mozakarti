@@ -1,0 +1,60 @@
+{
+  "@@locale": "en",
+  "appTitle": "Mozakarti",
+  "appBarTitle": "Mozakarti",
+  "toggleThemeTooltip": "Toggle theme",
+  "toggleLanguageTooltip": "Switch language",
+  "newTask": "New Task",
+  "newNote": "New Note",
+  "tasksTab": "Study Tasks",
+  "notesTab": "Notes",
+  "categoryAll": "All",
+  "categoryHomework": "Homework",
+  "categoryStudy": "Study",
+  "categoryExam": "Exam",
+  "noTasksEmpty": "No tasks yet, add your first task!",
+  "searchNotesHint": "Search notes or subjects...",
+  "noNotesEmpty": "No study notes yet.",
+  "addTaskTitle": "Add New Task",
+  "editTaskTitle": "Edit Task",
+  "taskTitleLabel": "Task Title",
+  "taskTitleHint": "e.g., Solve math exercises p. 45",
+  "titleRequiredError": "Please enter a title",
+  "taskDescriptionLabel": "Additional Details (Optional)",
+  "studyCategoryLabel": "Study Category:",
+  "dueDateTimeLabel": "Due Date & Time",
+  "notificationReminderLabel": "Notification Reminder",
+  "reminderAtTime": "At task time",
+  "reminder15Min": "15 minutes before",
+  "reminder1Hour": "1 hour before",
+  "reminder1Day": "1 day before",
+  "saveTaskButton": "Save Task",
+  "editNoteTitle": "Edit Note",
+  "noteTitleLabel": "Note Title",
+  "noteTitleHint": "e.g., Summary of laws of motion",
+  "subjectLabel": "Subject",
+  "subjectArabic": "Arabic",
+  "subjectMath": "Mathematics",
+  "subjectScience": "Science",
+  "subjectEnglish": "English",
+  "subjectSocialStudies": "Social Studies",
+  "subjectGeneral": "General",
+  "noteContentLabel": "Note Content",
+  "contentRequiredError": "Please enter content",
+  "highlightColorLabel": "Highlight Color:",
+  "saveNoteButton": "Save Note",
+  "notificationTitle": "Reminder ({category}): {title}",
+  "@notificationTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationDefaultBody": "It's time for your study task now!",
+  "notificationChannelName": "Study Task Reminders",
+  "notificationChannelDescription": "Notifications for homework, study sessions, and exams"
+}

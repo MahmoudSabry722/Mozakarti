@@ -9,14 +9,15 @@ class NotesState {
   NotesState({required this.allNotes, this.searchQuery = ''});
 
   List<NoteModel> get filteredNotes {
-    final list = searchQuery.isEmpty
-        ? allNotes
-        : allNotes.where((n) =>
-    n.title.contains(searchQuery) ||
-        n.content.contains(searchQuery) ||
-        n.subject.contains(searchQuery)).toList();
-    list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return list;
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return allNotes;
+
+    return allNotes
+        .where((n) =>
+    n.title.toLowerCase().contains(q) ||
+        n.content.toLowerCase().contains(q) ||
+        n.subject.toLowerCase().contains(q))
+        .toList();
   }
 }
 
@@ -30,7 +31,9 @@ class NotesCubit extends Cubit<NotesState> {
   void loadNotes() {
     final notes = _notesBox.values
         .map((e) => NoteModel.fromMap(Map<dynamic, dynamic>.from(e)))
-        .toList();
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
     emit(NotesState(allNotes: notes, searchQuery: state.searchQuery));
   }
 

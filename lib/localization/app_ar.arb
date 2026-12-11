@@ -1,0 +1,60 @@
+{
+  "@@locale": "ar",
+  "appTitle": "مذكراتي",
+  "appBarTitle": "مذكراتي",
+  "toggleThemeTooltip": "تبديل الوضع الليلي",
+  "toggleLanguageTooltip": "تغيير اللغة",
+  "newTask": "مهمة جديدة",
+  "newNote": "ملاحظة جديدة",
+  "tasksTab": "المهام الدراسية",
+  "notesTab": "الملاحظات",
+  "categoryAll": "الكل",
+  "categoryHomework": "واجب",
+  "categoryStudy": "مذاكرة",
+  "categoryExam": "امتحان ",
+  "noTasksEmpty": "لا توجد مهام حالياً، أضف مهمتك الأولى!",
+  "searchNotesHint": "ابحث في الملاحظات أو المواد الدراسية...",
+  "noNotesEmpty": "لا توجد ملاحظات دراسية بعد.",
+  "addTaskTitle": "إضافة مهمة جديدة",
+  "editTaskTitle": "تعديل المهمة",
+  "taskTitleLabel": "عنوان المهمة",
+  "taskTitleHint": "مثال: حل تمارين الرياضيات ص 45",
+  "titleRequiredError": "يرجى كتابة العنوان",
+  "taskDescriptionLabel": "تفاصيل إضافية (اختياري)",
+  "studyCategoryLabel": "التصنيف الدراسي:",
+  "dueDateTimeLabel": "تاريخ ووقت الاستحقاق",
+  "notificationReminderLabel": "التذكير بالإشعار",
+  "reminderAtTime": "في نفس موعد المهمة",
+  "reminder15Min": "قبل الموعد بـ 15 دقيقة",
+  "reminder1Hour": "قبل الموعد بساعة",
+  "reminder1Day": "قبل الموعد بيوم كامل",
+  "saveTaskButton": "حفظ المهمة",
+  "editNoteTitle": "تعديل الملاحظة",
+  "noteTitleLabel": "عنوان الملاحظة",
+  "noteTitleHint": "مثال: ملخص قوانين الحركة",
+  "subjectLabel": "المادة الدراسية",
+  "subjectArabic": "اللغة العربية",
+  "subjectMath": "الرياضيات",
+  "subjectScience": "العلوم",
+  "subjectEnglish": "اللغة الإنجليزية",
+  "subjectSocialStudies": "الدراسات",
+  "subjectGeneral": "عام",
+  "noteContentLabel": "محتوى الملاحظة",
+  "contentRequiredError": "يرجى كتابة المحتوى",
+  "highlightColorLabel": "لون التمييز:",
+  "saveNoteButton": "حفظ الملاحظة",
+  "notificationTitle": "تذكير ({category}): {title}",
+  "@notificationTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationDefaultBody": "حان موعد المهمة الدراسية الآن!",
+  "notificationChannelName": "تذكير المهام الدراسية",
+  "notificationChannelDescription": "إشعارات مواعيد الواجبات والمذاكرة والامتحانات"
+}

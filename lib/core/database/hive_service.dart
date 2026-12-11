@@ -11,4 +11,13 @@ class HiveService {
     await Hive.openBox(tasksBox);
     await Hive.openBox(notesBox);
   }
+
+  /// توليد ID فريد وآمن ضمن نطاق 32-bit integer للإشعارات و Hive
+  static int generateSafeId() {
+    final box = Hive.box(settingsBox);
+    final int lastId = box.get('last_generated_id', defaultValue: 0) as int;
+    final int nextId = (lastId + 1) % 2147483647;
+    box.put('last_generated_id', nextId);
+    return nextId;
+  }
 }

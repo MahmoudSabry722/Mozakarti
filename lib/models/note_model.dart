@@ -2,9 +2,9 @@ class NoteModel {
   final int id;
   final String title;
   final String content;
-  final String subject; // المادة الدراسية (رياضيات، علوم، لغة عربية...)
+  final String subject;
   final DateTime createdAt;
-  final int colorValue; // لون البطاقة
+  final int colorValue;
 
   NoteModel({
     required this.id,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/utils/text_direction_helper.dart';
+import '../localization/app_localizations.dart';
 import '../models/note_model.dart';
 import '../cubits/notes_cubit.dart';
 
@@ -17,22 +19,14 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
   late TextEditingController _contentController;
   late TextEditingController _subjectController;
   late int _selectedColor;
-
-  final List<String> _quickSubjects = [
-    'اللغة العربية',
-    'الرياضيات',
-    'العلوم',
-    'اللغة الإنجليزية',
-    'الدراسات',
-    'عام'
-  ];
+  bool _didInitSubject = false;
 
   final List<int> _noteColors = [
-    0xFF2563EB, // أزرق
-    0xFF10B981, // أخضر
-    0xFFF59E0B, // برتقالي
-    0xFF8B5CF6, // بنفسجي
-    0xFFEC4899, // وردي
+    0xFF2563EB, // Blue
+    0xFF10B981, // Green
+    0xFFF59E0B, // Orange
+    0xFF8B5CF6, // Purple
+    0xFFEC4899, // Pink
   ];
 
   @override
@@ -42,8 +36,27 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
     _contentController =
         TextEditingController(text: widget.note?.content ?? '');
     _subjectController =
-        TextEditingController(text: widget.note?.subject ?? 'عام');
+        TextEditingController(text: widget.note?.subject ?? '');
     _selectedColor = widget.note?.colorValue ?? _noteColors.first;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitSubject) {
+      if (widget.note == null && _subjectController.text.isEmpty) {
+        _subjectController.text = AppLocalizations.of(context)!.subjectGeneral;
+      }
+      _didInitSubject = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    _subjectController.dispose();
+    super.dispose();
   }
 
   void _saveNote() {
@@ -51,13 +64,14 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
 
     final id = widget.note?.id ??
         DateTime.now().millisecondsSinceEpoch.remainder(100000000);
+    final defaultSubject = AppLocalizations.of(context)!.subjectGeneral;
 
     final newNote = NoteModel(
       id: id,
       title: _titleController.text.trim(),
       content: _contentController.text.trim(),
       subject: _subjectController.text.trim().isEmpty
-          ? 'عام'
+          ? defaultSubject
           : _subjectController.text.trim(),
       createdAt: widget.note?.createdAt ?? DateTime.now(),
       colorValue: _selectedColor,
@@ -69,9 +83,19 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final quickSubjects = [
+      l10n.subjectArabic,
+      l10n.subjectMath,
+      l10n.subjectScience,
+      l10n.subjectEnglish,
+      l10n.subjectSocialStudies,
+      l10n.subjectGeneral,
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.note == null ? 'ملاحظة جديدة' : 'تعديل الملاحظة'),
+        title: Text(widget.note == null ? l10n.newNote : l10n.editNoteTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -80,33 +104,54 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextFormField(
-                controller: _titleController,
-                decoration: InputDecoration(
-                  labelText: 'عنوان الملاحظة',
-                  hintText: 'مثال: ملخص قوانين الحركة',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                validator: (val) =>
-                val == null || val.trim().isEmpty ? 'يرجى كتابة العنوان' : null,
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _titleController,
+                builder: (context, value, _) {
+                  return TextFormField(
+                    controller: _titleController,
+                    textDirection: getTextDirection(value.text, context),
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    enableSuggestions: true,
+                    autocorrect: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.noteTitleLabel,
+                      hintText: l10n.noteTitleHint,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    validator: (val) => val == null || val.trim().isEmpty
+                        ? l10n.titleRequiredError
+                        : null,
+                  );
+                },
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _subjectController,
-                decoration: InputDecoration(
-                  labelText: 'المادة الدراسية',
-                  prefixIcon: const Icon(Icons.menu_book),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _subjectController,
+                builder: (context, value, _) {
+                  return TextFormField(
+                    controller: _subjectController,
+                    textDirection: getTextDirection(value.text, context),
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    enableSuggestions: true,
+                    autocorrect: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.subjectLabel,
+                      prefixIcon: const Icon(Icons.menu_book),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                children: _quickSubjects.map((sub) {
+                children: quickSubjects.map((sub) {
                   return ActionChip(
                     label: Text(sub, style: const TextStyle(fontSize: 12)),
                     onPressed: () => setState(() => _subjectController.text = sub),
@@ -114,29 +159,40 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
                 }).toList(),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _contentController,
-                maxLines: 6,
-                decoration: InputDecoration(
-                  labelText: 'محتوى الملاحظة',
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                validator: (val) =>
-                val == null || val.trim().isEmpty ? 'يرجى كتابة المحتوى' : null,
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _contentController,
+                builder: (context, value, _) {
+                  return TextFormField(
+                    controller: _contentController,
+                    maxLines: 6,
+                    textDirection: getTextDirection(value.text, context),
+                    keyboardType: TextInputType.multiline,
+                    textInputAction: TextInputAction.newline,
+                    enableSuggestions: true,
+                    autocorrect: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.noteContentLabel,
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    validator: (val) => val == null || val.trim().isEmpty
+                        ? l10n.contentRequiredError
+                        : null,
+                  );
+                },
               ),
               const SizedBox(height: 20),
-              const Text('لون التمييز:',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(l10n.highlightColorLabel,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Row(
                 children: _noteColors.map((color) {
                   return GestureDetector(
                     onTap: () => setState(() => _selectedColor = color),
                     child: Container(
-                      margin: const EdgeInsets.only(left: 12),
+                      margin: const EdgeInsetsDirectional.only(end: 12),
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
@@ -157,7 +213,8 @@ class _AddEditNoteScreenState extends State<AddEditNoteScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _saveNote,
                   icon: const Icon(Icons.save),
-                  label: const Text('حفظ الملاحظة', style: TextStyle(fontSize: 16)),
+                  label: Text(l10n.saveNoteButton,
+                      style: const TextStyle(fontSize: 16)),
                 ),
               ),
             ],
